@@ -48,7 +48,7 @@ jobs:
           state="$(gh api "repos/${{ github.repository }}/commits/$sha/check-runs" --jq '[.check_runs[] | select(.name=="ci-ok")] | sort_by(.completed_at) | last | .conclusion')"
           echo "ci-ok on ${sha:0:9}: ${state:-missing}"
           [ "$state" = "success" ] || { echo "ci-ok has not passed on this commit"; exit 1; }
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         if: steps.gate.outputs.promote == 'true'
         with:
           node-version: 22
