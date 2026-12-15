@@ -16,7 +16,7 @@
     "@hms/types": "workspace:*",
     "@hms/validation": "workspace:*",
     "@supabase/supabase-js": "^2.75.0",
-    "@supabase/ssr": "^0.7.0",
+    "@supabase/ssr": "^0.12.7",
     "zod": "^4.1.0",
     "server-only": "^0.0.1"
   },
