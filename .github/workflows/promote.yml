@@ -30,7 +30,7 @@ jobs:
       promote: ${{ steps.gate.outputs.promote }}
       sha: ${{ steps.gate.outputs.sha }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
       - name: Gate (fast-forward possible, db gate, deploy plan)
@@ -69,7 +69,7 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
           # PROMOTE_TOKEN: fine-grained token or GitHub App token allowed to bypass the `main` ruleset.
