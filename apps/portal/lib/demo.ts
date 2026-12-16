@@ -234,3 +234,26 @@ roleNav.admin.push({
   group: 'Policies',
   items: [{ id: 'cancellation-policy', label: 'Cancellation policy', icon: 'settings' }],
 });
+
+// Sections added with migrations 021-023. Live navigation derives from extendedNav; list them in demo too.
+roleNav.doctor.push({
+  group: 'Prescriptions',
+  items: [{ id: 'rx-withdrawals', label: 'Prescription withdrawals', icon: 'file' }],
+});
+roleNav.staff.push({
+  group: 'Patient care operations',
+  items: [
+    { id: 'affected-bookings', label: 'Affected bookings', icon: 'alert' },
+    { id: 'desk-refunds', label: 'Desk refunds', icon: 'wallet' },
+    { id: 'duplicates', label: 'Duplicate patients', icon: 'users' },
+  ],
+});
+roleNav.admin.push({
+  group: 'Patient care operations',
+  items: [
+    { id: 'affected-bookings', label: 'Affected bookings', icon: 'alert' },
+    { id: 'desk-refunds', label: 'Desk refunds', icon: 'wallet' },
+    { id: 'duplicates', label: 'Duplicate patients', icon: 'users' },
+    { id: 'rx-withdrawals', label: 'Prescription withdrawals', icon: 'file' },
+  ],
+});

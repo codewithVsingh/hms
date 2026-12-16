@@ -149,3 +149,35 @@ test('CI runs for both long-lived branches and exposes one required check', () =
   assert.match(ci, /branches:\s*\[main, staging\]/);
   assert.match(ci, /^ {2}ci-ok:/m);
 });
+
+test('features are on by default: no per-feature env switches remain for implemented features', () => {
+  const removed = [
+    'HMS_CALLBACK_ENABLED',
+    'HMS_NOTIFY_EMAIL',
+    'HMS_NOTIFY_SMS',
+    'HMS_NOTIFY_WHATSAPP',
+  ].concat(['HMS_RECONCILIATION_ENABLED']);
+  const files = [...sources('apps'), ...sources('packages'), 'turbo.json'];
+  for (const f of files) for (const k of removed) assert.ok(!read(f).includes(k), `${f} still reads ${k}`);
+  for (const f of ['apps/portal/.env.local.example', 'apps/website/.env.local.example'])
+    for (const k of removed) assert.ok(!envKeys(f).has(k), `${f} still lists ${k}`);
+});
+
+test('every extended workspace section is listed in the demo navigation for the same roles', () => {
+  const ext = read('apps/portal/lib/extended-nav.ts');
+  const demo = read('apps/portal/lib/demo.ts');
+  const sections = [...ext.matchAll(/id: '([a-z-]+)',[\s\S]*?roles: \[([^\]]*)\]/g)].map((m) => ({
+    id: m[1],
+    roles: [...m[2].matchAll(/'(\w+)'/g)].map((r) => r[1]),
+  }));
+  assert.ok(sections.length >= 14, 'expected the extended navigation to be parsed');
+  for (const { id, roles } of sections)
+    for (const role of roles) {
+      const block = demo.match(new RegExp(`roleNav\\.${role}\\.push\\(\\{[\\s\\S]*?\\n\\}\\);`, 'g')) || [];
+      const inline = demo.match(new RegExp(`\\n  ${role}: \\[[\\s\\S]*?\\n  \\],`))?.[0] || '';
+      assert.ok(
+        [...block, inline].some((b) => b.includes(`id: '${id}'`)),
+        `demo navigation for ${role} is missing '${id}'`,
+      );
+    }
+});

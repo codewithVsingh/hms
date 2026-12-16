@@ -13,7 +13,7 @@ Key: **Done** = implemented end to end (UI → API → DB) · **Done (tested)** 
 | Health library (articles) | Done | CMS with medical-review step |
 | Policies (privacy, terms, cancellation and refund) | Done (content config) | Text must be written and approved by the hospital |
 | Contact, click-to-call, WhatsApp chat link | Config | From `NEXT_PUBLIC_HOSPITAL_*`; no invented numbers |
-| Callback / enquiry form | Done | Turnstile + origin check; requires `HMS_CALLBACK_ENABLED` |
+| Callback / enquiry form | Done | Turnstile + origin check; requires `HMS_CALLBACK_TURNSTILE_SECRET` |
 | Booking, lookup, cancellation | Done | Handled by the portal (`/book`, `/manage-booking`) |
 | Gallery | Missing | HMS-025 |
 | SEO: sitemap, robots, metadata, JSON-LD | Done | Indexing off unless `HMS_ALLOW_INDEXING=true` |
@@ -64,7 +64,7 @@ Key: **Done** = implemented end to end (UI → API → DB) · **Done (tested)** 
 | Receipts / invoices | Done | |
 | Cancellation policy (versioned, time-based) | Done (tested) | |
 | Partial and full refunds, approval, tracking | Done (tested at DB level) | |
-| Refund reconciliation | Config | Worker + `HMS_RECONCILIATION_ENABLED` |
+| Refund reconciliation | Config | Worker + Razorpay credentials (runs automatically when configured) |
 | Daily cash reconciliation, discounts | Missing | HMS-022 |
 | Revenue and occupancy reports, CSV export | Done | Aggregates |
 

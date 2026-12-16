@@ -77,7 +77,7 @@ Environment-variable changes never trigger a build: redeploy that project after 
 The complete list of website-to-system links (the contracts):
 
 1. Supabase public RPCs `hms_catalog` and `hms_public_content` (read-only, anon-executable). `hms_available_slots` is the public slot RPC used by the portal booking page.
-2. `POST {portal}/api/public/inquiry` with `{name, phone, category, consent, token}`. CORS allows only `NEXT_PUBLIC_WEBSITE_URL`; needs `HMS_DEMO_MODE=false` and `HMS_CALLBACK_ENABLED=true` on the portal.
+2. `POST {portal}/api/public/inquiry` with `{name, phone, category, consent, token}`. CORS allows only `NEXT_PUBLIC_WEBSITE_URL`; needs `HMS_DEMO_MODE=false` and `HMS_CALLBACK_TURNSTILE_SECRET` on the portal.
 3. Links to portal pages `/book`, `/login`, `/manage-booking`, `/my-bookings`.
 
 These are checked by `pnpm test:contracts` on every PR and by the post-deploy smoke test.
@@ -93,9 +93,9 @@ These are checked by `pnpm test:contracts` on every PR and by the post-deploy sm
 | `HMS_PUBLIC_LIVE`, `HMS_ALLOW_INDEXING`                                                            | yes     | no     |
 | `HMS_DEMO_MODE`, `HMS_NOTICE_*`, `HMS_CALLBACK_*`                                                  | no      | yes    |
 | `SUPABASE_SERVICE_ROLE_KEY`, `RAZORPAY_*`, `HMS_RAZORPAY_MODE`, `HMS_ENABLE_REAL_PAYMENTS`         | **never** | yes  |
-| `CRON_SECRET`, `RESEND_API_KEY`, `TWILIO_*`, `WHATSAPP_*`, `HMS_NOTIFY_*`, `HMS_PRIVATE_SCANNER_*` | **never** | yes  |
+| `CRON_SECRET`, `RESEND_API_KEY`, `TWILIO_*`, `WHATSAPP_*`, `HMS_PRIVATE_SCANNER_*` | **never** | yes  |
 
-Staging uses its own Supabase project, Razorpay **test** keys, `HMS_NOTIFY_*=false` (no SMS/WhatsApp/email to anyone) and synthetic data. Never copy production patient data to staging.
+Staging uses its own Supabase project, Razorpay **test** keys, **no** email, SMS or WhatsApp credentials (nothing is sent to anyone) and synthetic data. Never copy production patient data to staging.
 
 ### After every deployment
 

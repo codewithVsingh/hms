@@ -39,3 +39,16 @@ test('leave form records a reason and explains the new behaviour', async ({ page
   await expect(page.getByText('Saving blocks new bookings in this period straight away.')).toBeVisible();
   await expect(page.getByLabel('Reason (internal)')).toBeVisible();
 });
+
+test('navigation lists every implemented operations section for each role', async ({ page }) => {
+  const expected: Record<string, string[]> = {
+    admin: ['Affected bookings', 'Desk refunds', 'Duplicate patients', 'Prescription withdrawals'],
+    staff: ['Affected bookings', 'Desk refunds', 'Duplicate patients'],
+    doctor: ['Prescription withdrawals'],
+  };
+  for (const [role, labels] of Object.entries(expected)) {
+    await page.goto(`${portal}/${role}`);
+    for (const label of labels)
+      await expect(page.getByRole('navigation').getByRole('link', { name: label })).toBeVisible();
+  }
+});

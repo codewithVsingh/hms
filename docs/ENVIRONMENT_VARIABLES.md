@@ -1,6 +1,6 @@
 # Environment variables
 
-Every variable the code reads (checked by searching the source). Templates: `apps/portal/.env.local.example` and `apps/website/.env.local.example`. Missing configuration fails closed: the affected feature returns "Service is not configured" (`CONFIGURATION_REQUIRED`) instead of falling back to demo behaviour. `GET /api/health` with `Authorization: Bearer $CRON_SECRET` reports which groups are configured, without values (`apps/portal/lib/server/config-check.ts`).
+Every variable the code reads (checked by searching the source). Templates: `apps/portal/.env.local.example` and `apps/website/.env.local.example`. Features are on by default and need only their credentials: there are no per-feature on/off switches for notifications, reconciliation or callbacks. Controls that remain are the modes (`HMS_DEMO_MODE`, `HMS_PUBLIC_LIVE`), safety gates (`HMS_ENABLE_REAL_PAYMENTS`, `HMS_RAZORPAY_MODE`, `HMS_AUTO_POLICY_REFUNDS`, `HMS_ALLOW_INDEXING`) and the admin-controlled booking and online-payment settings in the database. Missing configuration fails closed: the affected feature returns "Service is not configured" (`CONFIGURATION_REQUIRED`) instead of falling back to demo behaviour. `GET /api/health` with `Authorization: Bearer $CRON_SECRET` reports which groups are configured, without values (`apps/portal/lib/server/config-check.ts`).
 
 **Never** put a secret in a `NEXT_PUBLIC_*` variable: those are compiled into browser JavaScript.
 
@@ -26,13 +26,12 @@ Every variable the code reads (checked by searching the source). Templates: `app
 | `RAZORPAY_KEY_SECRET` | ✓ | Payments | Server only. |
 | `RAZORPAY_WEBHOOK_SECRET` | ✓ | Payments | Webhook signature secret. |
 | `CRON_SECRET` | ✓ | Worker, health detail | ≥ 32 random characters. Sent as `Authorization: Bearer …` by the scheduler. |
-| `HMS_RECONCILIATION_ENABLED` | | Worker | `true` to reconcile orders and refunds with Razorpay. |
 | `HMS_AUTO_POLICY_REFUNDS` | | Refunds | `true` to start policy refunds automatically. Default: admin approves each refund. |
-| `HMS_NOTIFY_EMAIL`, `RESEND_API_KEY`ᵃ, `HMS_FROM_EMAIL` | ᵃ | Email | Opt-in patients only. |
-| `HMS_NOTIFY_SMS`, `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`ᵃ, `TWILIO_FROM` | ᵃ | SMS | DLT-registered templates required in India. |
-| `HMS_NOTIFY_WHATSAPP`, `WHATSAPP_ACCESS_TOKEN`ᵃ, `WHATSAPP_PHONE_NUMBER_ID`, `WHATSAPP_GRAPH_VERSION`, `HMS_WA_LANGUAGE`, `HMS_WA_TEMPLATE_MAP` | ᵃ | WhatsApp Business API | `HMS_WA_TEMPLATE_MAP` is JSON mapping event keys to approved template names. Keys: `appointment_confirmed`, `appointment_changed`, `appointment_cancelled`, `reminder_24h`, `reminder_1h`, `payment_received`, `refund_processed`, `record_available`, `prescription_updated`, `prescription_withdrawn`. |
+| `RESEND_API_KEY`ᵃ, `HMS_FROM_EMAIL` | ᵃ | Email | Active once both are set. Opt-in patients only. |
+| `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`ᵃ, `TWILIO_FROM` | ᵃ | SMS | Active once all three are set. DLT-registered templates required in India. |
+| `WHATSAPP_ACCESS_TOKEN`ᵃ, `WHATSAPP_PHONE_NUMBER_ID`, `WHATSAPP_GRAPH_VERSION`, `HMS_WA_LANGUAGE`, `HMS_WA_TEMPLATE_MAP` | ᵃ | WhatsApp Business API | Active once the token, phone number id, Graph version and template map are set. `HMS_WA_TEMPLATE_MAP` is JSON mapping event keys to approved template names. Keys: `appointment_confirmed`, `appointment_changed`, `appointment_cancelled`, `reminder_24h`, `reminder_1h`, `payment_received`, `refund_processed`, `record_available`, `prescription_updated`, `prescription_withdrawn`. |
 | `HMS_PRIVATE_SCANNER_URL`, `HMS_PRIVATE_SCANNER_TOKEN`ᵃ | ᵃ | Uploads | HTTPS malware scanner returning `{"clean":true}`. Without it, uploads are refused. |
-| `HMS_CALLBACK_ENABLED`, `HMS_CALLBACK_TURNSTILE_SECRET`ᵃ | ᵃ | Website callback form | Handled by the portal server. |
+| `HMS_CALLBACK_TURNSTILE_SECRET`ᵃ | ᵃ | Website callback form | Handled by the portal server; the form is active once the secret is set and `HMS_DEMO_MODE=false`. |
 
 ᵃ secret
 

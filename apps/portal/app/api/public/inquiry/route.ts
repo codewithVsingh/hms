@@ -29,7 +29,7 @@ export async function OPTIONS(req: NextRequest) {
 export async function POST(req: NextRequest) {
   try {
     const env = (k: string) => process.env[k] || '';
-    if (env('HMS_DEMO_MODE') !== 'false' || env('HMS_CALLBACK_ENABLED') !== 'true')
+    if (env('HMS_DEMO_MODE') !== 'false')
       return result({ error: 'Callback service is not available. Contact reception.' }, 503);
     if (req.headers.get('origin') !== allowed()) return result({ error: 'Invalid origin' }, 403);
     const raw = await req.text();

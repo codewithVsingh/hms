@@ -2,6 +2,8 @@ import 'server-only';
 import { allowedPaymentKey } from './payment-crypto';
 export { signatureValid, digest } from './payment-crypto';
 import { env, rpc, serviceClient } from './supabase';
+// True when payment provider credentials exist; paymentConfig() then validates them against the mode.
+export const paymentsConfigured = () => !!process.env.RAZORPAY_KEY_ID && !!process.env.RAZORPAY_KEY_SECRET;
 export function paymentConfig() {
   const key = env('RAZORPAY_KEY_ID');
   env('RAZORPAY_KEY_SECRET');

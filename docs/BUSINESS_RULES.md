@@ -199,7 +199,7 @@ Where: `hms_v3_reschedule`.
 
 ## 15. Callback requests (website)
 
-Name, mobile (E.164), category and consent are required; protected by CAPTCHA and an origin check. Off unless `HMS_CALLBACK_ENABLED=true`. Reception marks requests contacted or closed.
+Name, mobile (E.164), category and consent are required; protected by CAPTCHA and an origin check. Available once `HMS_CALLBACK_TURNSTILE_SECRET` is configured (and demo mode is off). Reception marks requests contacted or closed.
 
 ## 15a. Language (English / Hindi)
 

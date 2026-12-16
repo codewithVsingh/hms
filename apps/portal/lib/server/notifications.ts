@@ -1,6 +1,6 @@
 import 'server-only';
 import { env, rpc, scope, serviceClient } from './supabase';
-import { gateway, settle, checkRefund, paymentConfig } from './razorpay';
+import { gateway, settle, checkRefund, paymentConfig, paymentsConfigured } from './razorpay';
 type Job = {
   id: string;
   lease: string;
@@ -23,19 +23,14 @@ const texts: Record<string, string> = {
   reminder_24h: 'You have an upcoming appointment. Sign in to the hospital portal for details.',
   reminder_1h: 'You have an upcoming appointment. Sign in to the hospital portal for details.',
 };
+// A channel is active when its provider credentials are configured; patient opt-in, verified contacts
+// and approved templates are enforced in the database when jobs are claimed.
 function channels() {
   const c: string[] = [];
-  if (process.env.HMS_NOTIFY_EMAIL === 'true' && process.env.RESEND_API_KEY && process.env.HMS_FROM_EMAIL)
-    c.push('email');
-  if (
-    process.env.HMS_NOTIFY_SMS === 'true' &&
-    process.env.TWILIO_ACCOUNT_SID &&
-    process.env.TWILIO_AUTH_TOKEN &&
-    process.env.TWILIO_FROM
-  )
+  if (process.env.RESEND_API_KEY && process.env.HMS_FROM_EMAIL) c.push('email');
+  if (process.env.TWILIO_ACCOUNT_SID && process.env.TWILIO_AUTH_TOKEN && process.env.TWILIO_FROM)
     c.push('sms');
   if (
-    process.env.HMS_NOTIFY_WHATSAPP === 'true' &&
     process.env.WHATSAPP_ACCESS_TOKEN &&
     process.env.WHATSAPP_PHONE_NUMBER_ID &&
     process.env.WHATSAPP_GRAPH_VERSION &&
@@ -134,7 +129,7 @@ export async function runMaintenance() {
 }
 
 export async function reconcileKnownPayments() {
-  if (process.env.HMS_RECONCILIATION_ENABLED !== 'true') return { checked: 0, review: 0 };
+  if (!paymentsConfigured()) return { checked: 0, review: 0 };
   paymentConfig();
   const service = serviceClient();
   const candidates = await rpc<{

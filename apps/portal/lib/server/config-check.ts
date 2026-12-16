@@ -6,7 +6,7 @@ import { allowedPaymentKey } from './payment-crypto';
 const has = (k: string) => !!process.env[k];
 const all = (...keys: string[]) => keys.every(has);
 
-export type CheckState = 'ok' | 'missing' | 'disabled' | 'invalid';
+export type CheckState = 'ok' | 'missing' | 'invalid';
 
 export function configReport() {
   const demo =
@@ -39,35 +39,17 @@ export function configReport() {
       (process.env.HMS_PRIVATE_SCANNER_URL || '').startsWith('https://') && has('HMS_PRIVATE_SCANNER_TOKEN')
         ? 'ok'
         : 'missing',
-    callbacks:
-      process.env.HMS_CALLBACK_ENABLED !== 'true'
-        ? 'disabled'
-        : has('HMS_CALLBACK_TURNSTILE_SECRET')
-          ? 'ok'
-          : 'missing',
-    email:
-      process.env.HMS_NOTIFY_EMAIL !== 'true'
-        ? 'disabled'
-        : all('RESEND_API_KEY', 'HMS_FROM_EMAIL')
-          ? 'ok'
-          : 'missing',
-    sms:
-      process.env.HMS_NOTIFY_SMS !== 'true'
-        ? 'disabled'
-        : all('TWILIO_ACCOUNT_SID', 'TWILIO_AUTH_TOKEN', 'TWILIO_FROM')
-          ? 'ok'
-          : 'missing',
-    whatsapp:
-      process.env.HMS_NOTIFY_WHATSAPP !== 'true'
-        ? 'disabled'
-        : all(
-              'WHATSAPP_ACCESS_TOKEN',
-              'WHATSAPP_PHONE_NUMBER_ID',
-              'WHATSAPP_GRAPH_VERSION',
-              'HMS_WA_TEMPLATE_MAP',
-            )
-          ? 'ok'
-          : 'missing',
+    callbacks: has('HMS_CALLBACK_TURNSTILE_SECRET') ? 'ok' : 'missing',
+    email: all('RESEND_API_KEY', 'HMS_FROM_EMAIL') ? 'ok' : 'missing',
+    sms: all('TWILIO_ACCOUNT_SID', 'TWILIO_AUTH_TOKEN', 'TWILIO_FROM') ? 'ok' : 'missing',
+    whatsapp: all(
+      'WHATSAPP_ACCESS_TOKEN',
+      'WHATSAPP_PHONE_NUMBER_ID',
+      'WHATSAPP_GRAPH_VERSION',
+      'HMS_WA_TEMPLATE_MAP',
+    )
+      ? 'ok'
+      : 'missing',
   };
   // Live mode needs the core set; everything else degrades a single feature.
   const ready = demo || checks.core === 'ok';
